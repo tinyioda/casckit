@@ -32,6 +32,20 @@ dotnet add reference ../casckit/src/CascKit/CascKit.csproj
 
 (Future: published as a NuGet package.)
 
+## Development / running the tests
+
+```sh
+git clone https://github.com/tinyioda/casckit.git
+cd casckit
+dotnet test
+```
+
+`dotnet test` runs the full `CascKit.Tests` suite (xUnit) from the repo root via `CascKit.slnx`.
+Everything in it is self-contained - no real CASC storage is bundled or required. The one thing
+that genuinely can't be unit-tested without one (`CascStorage.Open`/`GetInfo`, which need a real
+`CASCHandler.OpenLocalStorage` call against genuine encoded data) is left explicitly `Skip`-marked
+with a reason, rather than faked.
+
 ## Dependencies
 
 - [CascLib](https://github.com/WoW-Tools/CascLib) by TOM_RUS - the underlying pure-managed CASC

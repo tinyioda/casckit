@@ -74,7 +74,9 @@ public static class Blte
         }
     }
 
-    /// <summary>Decodes a BLTE container stream back into its original bytes.</summary>
+    /// <summary>Decodes a BLTE container stream back into its original bytes. Takes ownership of
+    /// <paramref name="bltePayload"/> - it's disposed before this method returns, so don't use it
+    /// again afterward.</summary>
     public static byte[] Decode(Stream bltePayload)
     {
         // CascLib defaults to validating each block's hash *and* the overall header hash against
