@@ -22,6 +22,12 @@ public enum OperationOutcome
 /// live per-file list should subscribe to the operation's <c>FileProcessed</c> event instead (see
 /// <see cref="FileOperationEventArgs"/>) - both are driven from the same per-file completions, so
 /// use whichever shape fits, or both together.</summary>
+/// <param name="Processed">Entries processed so far (success, skip, or failure all count).</param>
+/// <param name="Total">Total entries the operation matched; <paramref name="Processed"/> reaches this at completion.</param>
+/// <param name="Succeeded">Entries that succeeded so far.</param>
+/// <param name="Skipped">Entries skipped so far.</param>
+/// <param name="Failed">Entries that failed so far.</param>
+/// <param name="BytesDone">Rough running total of bytes written/read so far.</param>
 public sealed record OperationProgress(
     long Processed,
     long Total,
@@ -54,4 +60,7 @@ public sealed class FileOperationEventArgs(string path, OperationOutcome outcome
 
 /// <summary>One entry that failed, as recorded in an operation result's <c>Errors</c> list (the
 /// same information that's also appended to that operation's <c>_errors.log</c> on disk).</summary>
+/// <param name="Path">The failed entry's path.</param>
+/// <param name="Reason">A human-readable reason - an exception message, or a fixed code like
+/// <c>"already exists"</c>/<c>"data unavailable"</c>.</param>
 public sealed record OperationError(string Path, string Reason);

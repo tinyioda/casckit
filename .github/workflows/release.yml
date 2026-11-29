@@ -1,0 +1,38 @@
+name: release
+
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Compute version
+        id: version
+        run: echo "version=0.1.${{ github.run_number }}" >> "$GITHUB_OUTPUT"
+
+      - run: dotnet test
+
+      - run: >
+          dotnet pack src/CascKit/CascKit.csproj -c Release
+          -p:PackageVersion=${{ steps.version.outputs.version }}
+          -o nupkgs
+
+      - name: Create release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "v${{ steps.version.outputs.version }}" \
+            nupkgs/*.nupkg \
+            --title "v${{ steps.version.outputs.version }}" \
+            --notes "Automated release from $GITHUB_SHA."

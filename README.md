@@ -30,7 +30,11 @@ git clone https://github.com/tinyioda/casckit.git
 dotnet add reference ../casckit/src/CascKit/CascKit.csproj
 ```
 
-(Future: published as a NuGet package.)
+A `.nupkg` is also attached to every [GitHub Release](https://github.com/tinyioda/casckit/releases)
+(see **Releases** below) if you'd rather install it as a local package than add a sibling
+checkout - add it as a local NuGet source, or just unzip it and copy the DLL out.
+(Future: published to a real feed, once cascctl's own `ProjectReference` can switch to a
+`PackageReference` without needing the consumer to authenticate against it - see **Releases**.)
 
 ## Development / running the tests
 
@@ -45,6 +49,24 @@ Everything in it is self-contained - no real CASC storage is bundled or required
 that genuinely can't be unit-tested without one (`CascStorage.Open`/`GetInfo`, which need a real
 `CASCHandler.OpenLocalStorage` call against genuine encoded data) is left explicitly `Skip`-marked
 with a reason, rather than faked.
+
+## Releases
+
+Every push to `main` (i.e. every merged PR) automatically creates a
+[GitHub Release](https://github.com/tinyioda/casckit/releases), tagged `v0.1.<N>` where `N` is
+that release workflow run's auto-incrementing GitHub Actions run number - always increasing, never
+reused, no manual version bumping. This is a simple placeholder scheme while the API is still
+settling; it'll move to real semantic versioning once there's a 1.0 to version against. Each
+release runs the full test suite first and attaches the `dotnet pack` output (`.nupkg`) as a
+release asset (see `.github/workflows/release.yml`).
+
+Publishing to a real NuGet feed (GitHub Packages or nuget.org) was considered for this release
+automation but deliberately skipped for now: GitHub Packages' NuGet feed requires every puller -
+including cascctl's own CI and any other consumer - to authenticate even for a public, read-only
+pull, which is worse than the current sibling-checkout `ProjectReference` for anyone just trying to
+build the thing; nuget.org publishing needs an account and API key this automation doesn't have.
+The `.nupkg` release asset above is the practical middle ground until one of those is worth the
+setup.
 
 ## Dependencies
 
