@@ -27,6 +27,7 @@ public sealed class PackArchive
 
     private readonly ILogger _logger;
 
+    /// <summary>Creates a new pack/unpack session.</summary>
     /// <param name="logger">Optional diagnostic sink. Never required - this type never writes to
     /// <see cref="Console"/> on its own.</param>
     public PackArchive(ILogger? logger = null) => _logger = logger ?? NullLogger.Instance;
@@ -82,6 +83,9 @@ public sealed class PackArchive
 
                 knownDirs.GetOrAdd(blobDir, d => { Directory.CreateDirectory(d); return true; });
 
+                // Blobs are addressed by content hash, so a blob that already exists is - by
+                // construction - already the right content; "skip" is always correct here (never
+                // stale data to worry about), unlike extract's existing-file check.
                 if (options.Existing == ExistingPolicy.Overwrite || !File.Exists(blobPath))
                 {
                     using var outFile = File.Create(blobPath);
